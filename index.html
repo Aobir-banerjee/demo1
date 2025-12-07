@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Retro Radio — Single / Queue</title>
+  <style>
+    :root{
+      --bg1:#f4e7db; --panel:#fff8f0; --accent:#b08d72; --dark:#2f2620; --muted:#a08972;
+    }
+    *{box-sizing:border-box; margin:0; padding:0}
+
+    body{
+      padding:24px; font-family:'Courier New', monospace;
+      background:linear-gradient(180deg,var(--bg1),#efe0cf);
+      color:var(--dark);
+      display:flex; justify-content:center; align-items:flex-start;
+      min-height:100vh;
+    }
+
+    .wrap{width:100%; max-width:860px;}
+
+    /* RADIO BOX */
+    .radio{
+      width:100%;
+      background:var(--panel);
+      border:4px solid var(--accent);
+      border-radius:16px;
+      padding:20px;
+      display:flex;
+      gap:20px;
+      align-items:center;
+      box-shadow:0 10px 30px rgba(0,0,0,0.12);
+      position:relative;
+    }
+
+    .on-air{
+      position:absolute; right:12px; top:12px;
+      background:#d80000; color:#fff;
+      padding:4px 8px; border-radius:6px;
+      font-weight:700; font-size:11px;
+      box-shadow:0 0 12px rgba(216,0,0,0.6);
+    }
+
+    .album{flex:0 0 clamp(120px,28vw,180px);} /* auto scale */
+    .album img{
+      width:100%; border-radius:10px;
+      border:3px solid var(--accent);
+      display:block;
+    }
+
+    .controls{
+      flex:1; display:flex; flex-direction:column;
+      gap:14px; min-width:0;
+    }
+
+    .title{font-size:clamp(1.1rem,2.5vw,1.45rem);}
+
+    .time-row{display:flex; gap:10px; align-items:center; width:100%;}
+    .time{font-size:0.9rem; color:var(--muted); white-space:nowrap;}
+
+    input[type=range]{
+      -webkit-appearance:none; appearance:none;
+      height:8px; border-radius:6px;
+      width:100%; flex:1;
+      background:repeating-linear-gradient(90deg,#c6b69d 0 6px,#d8c9b3 6px 12px);
+    }
+    input[type=range]::-webkit-slider-thumb{
+      -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+      background:var(--dark); border:2px solid #fff;
+    }
+
+    .btn-row{
+      display:flex; gap:12px; align-items:center; justify-content:center;
+    }
+    .btn{
+      background:var(--panel); border:2px solid var(--accent);
+      padding:10px 12px; border-radius:10px;
+      cursor:pointer; font-size:1.05rem;
+      box-shadow:0 4px 0 rgba(0,0,0,0.06);
+    }
+    .btn:active{transform:translateY(1px)}
+
+    .volume-row{display:flex; gap:10px; align-items:center; width:100%;}
+    .volume-row label{font-size:0.85rem; color:var(--muted);}
+
+    /* Playlist */
+    .playlist{
+      margin-top:18px; background:var(--panel);
+      border:3px solid var(--accent);
+      padding:12px; border-radius:12px;
+      width:100%;
+    }
+    .plist-item{
+      display:flex; gap:10px; align-items:center;
+      padding:8px; border-radius:8px;
+      cursor:pointer;
+    }
+    .plist-item:hover{background:rgba(176,141,114,0.06)}
+    .plist-thumb{
+      width:50px; height:50px;
+      border-radius:6px; border:2px solid var(--accent);
+      overflow:hidden;
+    }
+    .plist-thumb img{width:100%; height:100%; object-fit:cover}
+    .plist-meta{font-size:0.95rem;}
+
+    /* Stories */
+    .stories{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      width:100%;
+    }
+    .story{
+      background:#fff; border:2px dashed var(--accent);
+      border-radius:10px; padding:12px;
+      min-height:90px;
+    }
+
+    /* RESPONSIVE FIX — OPTION B */
+
+    /* 720px → Keep desktop layout, just shrink */
+    @media(max-width:720px){
+      body{padding:12px}
+      .radio{padding:14px; gap:14px;}
+      .album{flex:0 0 clamp(110px,32vw,150px);} /* smaller */
+      .btn{padding:8px 10px}
+      .plist-thumb{width:46px; height:46px}
+    }
+
+    /* < 350px → switch to stacked layout */
+    @media(max-width:350px){
+      .radio{
+        flex-direction:column;
+        align-items:center;
+        text-align:center;
+      }
+      .controls{width:100%; align-items:center;}
+      .time-row{flex-direction:column; gap:6px;}
+      .volume-row{flex-direction:column; gap:6px;}
+      .stories{grid-template-columns:1fr;} /* stack */
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="radio" role="region" aria-label="Retro radio player">
+      <div class="on-air">ON AIR</div>
+
+      <div class="album">
+        <img id="coverImg" src="cover.jpg" alt="Album cover">
+      </div>
+
+      <div class="controls">
+        <h2 id="songTitle" class="title">Song Title Here</h2>
+
+        <div class="time-row">
+          <input id="timeline" type="range" min="0" max="100" value="0">
+          <div class="time"><span id="curTime">0:00</span> / <span id="durTime">0:00</span></div>
+        </div>
+
+        <div class="btn-row">
+          <button id="prev" class="btn">⏮️</button>
+          <button id="playPause" class="btn">▶️</button>
+          <button id="next" class="btn">⏭️</button>
+        </div>
+
+        <div class="volume-row">
+          <label for="volume">Volume</label>
+          <input id="volume" type="range" min="0" max="1" step="0.01" value="1">
+        </div>
+
+      </div>
+    </div>
+
+    <div class="playlist">
+      <div style="font-weight:700; margin-bottom:8px">Playlist Queue</div>
+      <div id="playlistItems"></div>
+    </div>
+
+    <div class="stories">
+      <div class="story" id="about">About the song...</div>
+      <div class="story" id="behind">Behind the scenes...</div>
+    </div>
+
+    <audio id="audio" preload="metadata"></audio>
+  </div>
+
+<script>
+  const songs=[
+    {title:'Purbo',src:'Purbo (Audio).mp3',cover:'2.jpg',about:'About this song...',behind:'Behind the scenes...'},
+    {title:'Second Song',src:'song2.mp3',cover:'cover2.jpg',about:'About second...',behind:'Behind details...'}
+  ];
+
+  const audio=document.getElementById('audio');
+  const playPause=document.getElementById('playPause');
+  const prevBtn=document.getElementById('prev');
+  const nextBtn=document.getElementById('next');
+  const timeline=document.getElementById('timeline');
+  const volume=document.getElementById('volume');
+  const coverImg=document.getElementById('coverImg');
+  const titleEl=document.getElementById('songTitle');
+  const playlistItems=document.getElementById('playlistItems');
+  const aboutEl=document.getElementById('about');
+  const behindEl=document.getElementById('behind');
+  const curTime=document.getElementById('curTime');
+  const durTime=document.getElementById('durTime');
+
+  let index=0,isSeeking=false;
+  const toTime=t=>!t||isNaN(t)?'0:00':`${Math.floor(t/60)}:${Math.floor(t%60).toString().padStart(2,'0')}`;
+
+  function load(i){
+    index=i; const s=songs[i];
+    audio.src=s.src; coverImg.src=s.cover;
+    titleEl.textContent=s.title;
+    aboutEl.textContent=s.about;
+    behindEl.textContent=s.behind;
+    highlight(); audio.load(); audio.play().then(()=>playPause.textContent='⏸️').catch(()=>playPause.textContent='▶️');
+  }
+
+  function highlight(){
+    [...playlistItems.children].forEach((c,idx)=>c.style.background=idx===index?'rgba(176,141,114,0.10)':'transparent');
+  }
+
+  songs.forEach((s,i)=>{
+    const item=document.createElement('div'); item.className='plist-item';
+    item.innerHTML=`<div class="plist-thumb"><img src="${s.cover}"></div><div class="plist-meta">${s.title}</div>`;
+    item.onclick=()=>load(i);
+    playlistItems.appendChild(item);
+  });
+
+  audio.addEventListener('loadedmetadata',()=>{timeline.value=0; durTime.textContent=toTime(audio.duration);} );
+  audio.addEventListener('timeupdate',()=>{
+    if(!isSeeking) timeline.value=(audio.currentTime/audio.duration)*100||0;
+    curTime.textContent=toTime(audio.currentTime);
+  });
+
+  timeline.oninput=e=>{isSeeking=true; curTime.textContent=toTime((e.target.value/100)*audio.duration)};
+  timeline.onchange=e=>{audio.currentTime=(e.target.value/100)*audio.duration; isSeeking=false;};
+
+  playPause.onclick=()=>audio.paused?(audio.play(),playPause.textContent='⏸️'):(audio.pause(),playPause.textContent='▶️');
+  prevBtn.onclick=()=>load((index-1+songs.length)%songs.length);
+  nextBtn.onclick=()=>load((index+1)%songs.length);
+  audio.onended=()=>nextBtn.click();
+  volume.oninput=e=>audio.volume=e.target.value;
+
+  load(0);
+</script>
+
+</body>
+</html>
